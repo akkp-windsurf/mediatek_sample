@@ -13,7 +13,7 @@
 #include "clkchk-mt6993.h"
 
 #define TAG				"[pdchk] "
-#define BUG_ON_CHK_ENABLE		0
+#define BUG_ON_CHK_ENABLE		1
 #define EVT_LEN				40
 #define PWR_ID_SHIFT			0
 #define PWR_STA_SHIFT			8
@@ -127,7 +127,6 @@ static u32 get_pd_pwr_status(int pd_id)
 }
 
 static int off_mtcmos_id[] = {
-	/*
 	MT6993_CHK_PD_CONN,
 	MT6993_CHK_PD_CONN,
 	MT6993_CHK_PD_CONN,
@@ -305,7 +304,6 @@ static int off_mtcmos_id[] = {
 	MT6993_CHK_PD_DSI_PHY1,
 	MT6993_CHK_PD_DSI_PHY2,
 	PD_NULL,
-	*/
 };
 
 static int notice_mtcmos_id[] = {
