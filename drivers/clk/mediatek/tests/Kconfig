@@ -1,0 +1,53 @@
+# SPDX-License-Identifier: GPL-2.0-only
+
+config CLK_MEDIATEK_TESTS
+	tristate "MediaTek Clock and Power Management Tests"
+	depends on KUNIT && CLK_MEDIATEK
+	help
+	  This builds unit tests for MediaTek clock gate management,
+	  power domain validation, hardware monitoring, platform driver
+	  integration, and suspend/resume functionality.
+
+	  For more information on KUnit and unit tests in general please refer
+	  to the KUnit documentation in Documentation/dev-tools/kunit/.
+
+	  If unsure, say N.
+
+config CLK_MEDIATEK_CLK_GATE_TESTS
+	tristate "MediaTek Clock Gate Management Tests"
+	depends on CLK_MEDIATEK_TESTS
+	help
+	  Test MediaTek clock gate operations including mtk_clk_register_gates(),
+	  various clock operations (setclr, hwv, mm_gate, dummy), and regmap
+	  interface integration.
+
+config CLK_MEDIATEK_PD_VALIDATION_TESTS
+	tristate "MediaTek Power Domain Validation Tests"
+	depends on CLK_MEDIATEK_TESTS
+	help
+	  Test MediaTek power domain validation framework including
+	  get_pd_pwr_status() with 106 power domains, MTCMOS validation
+	  using off_mtcmos_id[] array, and pdchk_ops structure.
+
+config CLK_MEDIATEK_HW_MONITORING_TESTS
+	tristate "MediaTek Hardware Monitoring Tests"
+	depends on CLK_MEDIATEK_TESTS
+	help
+	  Test MediaTek hardware monitoring including IRQ handlers
+	  (pdchk_hwv_irq_handler), hardware violation timeout scenarios
+	  (check_hwv_irq_sta), and debug dump functionality.
+
+config CLK_MEDIATEK_PLATFORM_DRIVER_TESTS
+	tristate "MediaTek Platform Driver Integration Tests"
+	depends on CLK_MEDIATEK_TESTS
+	help
+	  Test MediaTek platform driver integration including probe functions,
+	  device tree compatibility, and ops structure function pointers.
+
+config CLK_MEDIATEK_SUSPEND_RESUME_TESTS
+	tristate "MediaTek Suspend/Resume Tests"
+	depends on CLK_MEDIATEK_TESTS
+	help
+	  Test MediaTek suspend/resume functionality including power domain
+	  validation during suspend, power domain restoration during resume,
+	  and suspend blocking when power domains remain active.
