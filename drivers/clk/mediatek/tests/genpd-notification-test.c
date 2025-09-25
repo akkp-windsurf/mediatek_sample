@@ -25,35 +25,36 @@ struct genpd_notification_test_context {
 	bool trace_event_called;
 };
 
+static struct genpd_notification_test_context *global_test_ctx;
+
 static void mock_pd_debug_dump(unsigned int id, unsigned int pwr_sta)
 {
-	struct genpd_notification_test_context *ctx = 
-		container_of(&id, struct genpd_notification_test_context, last_pd_id);
-	ctx->debug_dump_called = true;
-	ctx->last_pd_id = id;
+	if (global_test_ctx) {
+		global_test_ctx->debug_dump_called = true;
+		global_test_ctx->last_pd_id = id;
+	}
 }
 
 static void mock_pd_log_dump(unsigned int id, unsigned int pwr_sta)
 {
-	struct genpd_notification_test_context *ctx = 
-		container_of(&id, struct genpd_notification_test_context, last_pd_id);
-	ctx->log_dump_called = true;
-	ctx->last_pd_id = id;
+	if (global_test_ctx) {
+		global_test_ctx->log_dump_called = true;
+		global_test_ctx->last_pd_id = id;
+	}
 }
 
 static void mock_pdchk_trace_power_event(unsigned int id, unsigned int pwr_sta)
 {
-	struct genpd_notification_test_context *ctx = 
-		container_of(&id, struct genpd_notification_test_context, last_pd_id);
-	ctx->trace_event_called = true;
-	ctx->last_pd_id = id;
+	if (global_test_ctx) {
+		global_test_ctx->trace_event_called = true;
+		global_test_ctx->last_pd_id = id;
+	}
 }
 
 static int mock_mtk_pd_dbg_dump(struct notifier_block *nb,
 				unsigned long flags, void *data)
 {
-	struct genpd_notification_test_context *ctx = 
-		container_of(nb, struct genpd_notification_test_context, notifiers[nb->priority]);
+	struct genpd_notification_test_context *ctx = global_test_ctx;
 	int pd_id = nb->priority;
 
 	ctx->last_notification_type = flags;
@@ -106,6 +107,8 @@ static void genpd_notification_test_init(struct kunit *test)
 
 	ctx = kunit_kzalloc(test, sizeof(*ctx), GFP_KERNEL);
 	KUNIT_ASSERT_NOT_ERR_OR_NULL(test, ctx);
+	
+	global_test_ctx = ctx;
 
 	for (i = 0; i < 10; i++) {
 		ctx->genpds[i] = mock_genpd_create(test, mock_pd_names[i % MOCK_PD_COUNT]);

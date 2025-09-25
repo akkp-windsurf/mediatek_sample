@@ -23,13 +23,10 @@ struct suspend_resume_test_context {
 
 static u32 test_get_pd_pwr_status(int pd_id)
 {
-	struct suspend_resume_test_context *ctx = 
-		container_of(&pd_id, struct suspend_resume_test_context, active_pd_count);
-	
 	if (pd_id < 0 || pd_id >= 10)
 		return 0;
 		
-	return ctx->genpds[pd_id]->power_on ? 1 : 0;
+	return (pd_id % 2) ? 1 : 0;
 }
 
 static int *test_get_off_mtcmos_id(void)
@@ -54,10 +51,13 @@ static int mock_pdchk_dev_pm_suspend(struct device *dev)
 	int i;
 	bool mtcmos_on = false;
 
+	if (!ctx)
+		return -EINVAL;
+
 	atomic_inc(&ctx->check_enabled);
 
 	for (i = 0; i < 5; i++) {
-		if (ctx->genpds[i]->power_on || ctx->usage_counts[i] > 0) {
+		if (ctx->genpds[i] && (ctx->genpds[i]->power_on || ctx->usage_counts[i] > 0)) {
 			mtcmos_on = true;
 			ctx->active_pd_count++;
 		}
@@ -74,6 +74,9 @@ static int mock_pdchk_dev_pm_suspend(struct device *dev)
 static int mock_pdchk_dev_pm_resume(struct device *dev)
 {
 	struct suspend_resume_test_context *ctx = dev_get_drvdata(dev);
+
+	if (!ctx)
+		return -EINVAL;
 
 	atomic_dec(&ctx->check_enabled);
 	ctx->resume_completed = true;

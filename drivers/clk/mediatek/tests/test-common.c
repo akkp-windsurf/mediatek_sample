@@ -117,17 +117,6 @@ void mock_regmap_set_reg_value(struct mock_regmap *mock, u32 reg, u32 val)
 	}
 }
 
-static int mock_platform_get_irq_byname(struct platform_device *pdev, const char *name)
-{
-	struct mock_platform_device *mock = container_of(pdev, struct mock_platform_device, pdev);
-
-	if (strcmp(name, "hwv_irq") == 0)
-		return mock->irq_hwv;
-	if (strcmp(name, "hfrp_hwv_irq") == 0)
-		return mock->irq_hfrp_hwv;
-
-	return -ENOENT;
-}
 
 struct mock_platform_device *mock_platform_device_create(struct kunit *test)
 {
